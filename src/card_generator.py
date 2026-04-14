@@ -299,7 +299,7 @@ def render_body_card(
     if copy.headline:
         draw_wrapped(
             draw,
-            f"▸ {copy.headline}",
+            f"— {copy.headline}",
             small_head_font,
             (PADDING_X, body_y + 60),
             CONTENT_WIDTH,

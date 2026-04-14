@@ -14,11 +14,13 @@
 ```
 src/
 ├── config.py          # 사이즈, 색상, 경로, 환경변수
-├── fonts.py           # Pretendard 폰트 자동 다운로드/캐시
+├── fonts.py           # Pretendard 폰트 자동 다운로드/캐시 (release zip)
 ├── fetch_news.py      # RSS → NewsItem 리스트 (+본문 크롤)
 ├── summarize.py       # Claude 호출 → CardCopy (headline / bullets / takeaway)
 ├── card_generator.py  # Pillow 렌더러 (cover / body / outro)
-└── main.py            # CLI 진입점
+├── export.py          # zip 묶음 + 콘택트 시트 미리보기
+├── main.py            # CLI 진입점
+└── smoke_test.py      # 오프라인 스모크 테스트 (mock 데이터)
 assets/fonts/          # Pretendard TTF 캐시 (첫 실행 시 자동 생성)
 output/                # 생성된 PNG (뉴스별 하위 폴더)
 ```
@@ -64,10 +66,36 @@ python -m src.main --dry-run
 
 # 본문 크롤링을 생략 (RSS 요약만으로 카피 생성)
 python -m src.main --no-body
+
+# 시리즈마다 zip 묶음과 콘택트 시트 미리보기도 함께 생성
+python -m src.main --zip --preview
 ```
 
-실행하면 `output/<타임스탬프>_<제목slug>/01.png ... NN.png` 형식으로
-카드 이미지가 저장된다.
+실행하면 다음과 같이 저장된다.
+
+```
+output/
+├── 20260414_150713_<제목slug>/
+│   ├── 01.png    # 표지
+│   ├── 02.png    # 본문 1/3
+│   ├── 03.png    # 본문 2/3
+│   ├── 04.png    # 본문 3/3
+│   └── 05.png    # 마무리
+├── 20260414_150713_<제목slug>.zip          # --zip
+└── 20260414_150713_<제목slug>_preview.png  # --preview (가로 스트립)
+```
+
+### 오프라인 스모크 테스트
+
+RSS/Claude 없이 Pillow 렌더링만 점검하고 싶다면 mock 데이터로 동작하는
+스모크 테스트 스크립트가 있다. (Pretendard 폰트는 최초 1회만 다운로드)
+
+```bash
+python -m src.smoke_test
+```
+
+카드 5장 + zip + 콘택트 시트 미리보기까지 한 번에 생성돼 `output/` 밑에
+떨어진다.
 
 ## 커스터마이즈 포인트
 
